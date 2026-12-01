@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battery Storage Business Case</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, precise like an engineer's field manual
+   IDEA a substation's single-line diagram and its yellow high-voltage signage
+   PICTURE a live "day in the life of a battery": prices, charge level, cash, scrubbed by the hour
+   COLOUR white ground, near-black ink, signal yellow fields, electric blue for charging, orange for selling
+   TYPE Barlow 800 for titles, Barlow for text
+   LAYOUT yellow title band, simulator full width under it, sticky module nav, modules as bands with text beside tools */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15171a,#eef0f2);--sub:light-dark(#585e66,#a7adb5);--soft:light-dark(#f3f4f6,#1a1d21);--card:light-dark(#ffffff,#1e2126);--line:light-dark(#e3e5e8,#2c3036);--muted:light-dark(#d5d8dc,#3b4047);--y:#ffd21f;--yink:#15171a;--blue:light-dark(#1f4fff,#7392ff);--orange:light-dark(#e0531a,#ff8b5e);--good:light-dark(#1d8f4e,#4cc27f);--bad:light-dark(#cf3b32,#ff6f66)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.4vw,56px)}
+h2{font-size:clamp(30px,3.6vw,42px)}
+h3{font-size:21px;margin:28px 0 8px;letter-spacing:-.01em}
+p{margin:0 0 12px;max-width:68ch}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:68ch}
+li{margin-bottom:4px}
+b,strong{font-weight:700}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--y);color:var(--yink);padding-bottom:0}
+.hero p{font-size:19px;max-width:60ch}
+.hero .lede{margin-top:14px}
+.hero .foot{font-size:14px}
+.sim{background:var(--card);color:var(--ink);border-radius:14px 14px 0 0;margin-top:28px;padding:20px clamp(14px,2.5vw,28px) 22px;box-shadow:0 -1px 0 rgba(0,0,0,.08)}
+.simhead{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+.simhead h3{margin:0;font-size:22px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--sub)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.sm{min-height:250px}
+svg text{font-family:Barlow,system-ui,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--soft);border-radius:10px;padding:10px 14px}
+.stat span{display:block;font-size:13.5px;color:var(--sub)}
+.stat b{font-size:clamp(22px,2.6vw,28px);font-weight:800;white-space:nowrap}
+.big b{font-size:clamp(28px,3.4vw,40px)}
+#finread{grid-template-columns:repeat(2,minmax(0,1fr))}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:0}
+.ctl{display:grid;gap:4px;margin-bottom:10px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:600}
+.ctl label output{font-weight:800;white-space:nowrap}
+select,input[type=number],input[type=search]{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--muted);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px;width:100%}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 16px;border:1.5px solid var(--muted);border-radius:8px;background:var(--card);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.mods{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.mods .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);align-items:center;scrollbar-width:thin}
+nav.mods a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:8px 12px;border-radius:8px;white-space:nowrap}
+nav.mods a:hover{background:var(--soft)}
+nav.mods a.done::after{content:" \2713";color:var(--good);font-weight:800}
+.prog{flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub);padding-left:12px;white-space:nowrap}
+.prog .bar{width:90px;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--good);width:0;transition:width .4s}
+@media(max-width:900px){nav.mods{position:static}}
+.mod:nth-of-type(odd){background:var(--soft)}
+.mod:nth-of-type(odd) .stat,.mod:nth-of-type(odd) .panel{background:var(--card)}
+.modhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;margin-bottom:22px}
+.num{width:56px;height:56px;border-radius:12px;background:var(--y);color:var(--yink);display:grid;place-items:center;font-weight:800;font-size:28px}
+.modhead p{font-size:19px;margin:10px 0 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--soft);border-radius:14px;padding:18px clamp(14px,2vw,22px)}
+.panel h3{margin-top:0}
+.panel .hint{font-size:14px;color:var(--sub);margin:8px 0 0}
+.sticky{position:sticky;top:76px}
+@media(max-width:900px){.sticky{position:static}}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;font-size:14.5px;color:var(--sub)}
+.scroll{overflow-x:auto}
+.callout{border-left:4px solid var(--y);background:var(--card);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0;max-width:72ch}
+.callout.warn{border-color:var(--orange)}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.node{flex:1 1 130px;border:1.5px solid var(--muted);border-radius:10px;padding:10px 12px;background:var(--card);text-align:left;font-size:14.5px;line-height:1.35}
+.node b{display:block;font-size:16px;margin-bottom:2px}
+.node.hot{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--card))}
+button.node{min-height:44px}
+button.node[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.arrow{flex:none;align-self:center;color:var(--sub);font-weight:800}
+@media(min-width:601px){#hw{flex-wrap:nowrap}#hw .node{flex:1 1 0;padding:10px 8px}}
+@media(max-width:600px){.chain{flex-direction:column}.arrow{transform:rotate(90deg);align-self:flex-start;margin-left:20px}}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ladder .node{flex:none}
+.ladder .tag{font-size:13px;color:var(--sub);text-align:center;align-self:end}
+@media(max-width:700px){.ladder{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.quad{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 28px;gap:10px}
+.quad .ax{font-size:13.5px;font-weight:700;color:var(--sub);display:grid;place-items:center}
+.quad .ay{writing-mode:vertical-rl;transform:rotate(180deg)}
+.window{display:flex;height:40px;border-radius:6px;overflow:hidden;border:1.5px solid var(--muted);font-size:13.5px}
+.window div{display:grid;place-items:center;white-space:nowrap;overflow:hidden}
+.reserve{background:var(--muted);color:var(--sub)}
+.usable{background:color-mix(in srgb,var(--blue) 18%,var(--card))}
+.lane{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:6px}
+@media(max-width:700px){.lane{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.lanelabel{font-weight:700;font-size:14.5px;color:var(--sub);margin:12px 0 6px}
+.res{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px;font-size:14.5px}
+.track{position:relative;height:34px;background:var(--card);border-radius:6px}
+.track i{position:absolute;top:0;bottom:0;border-radius:6px;background:color-mix(in srgb,var(--blue) 22%,var(--card));border:1.5px solid var(--blue);display:flex;align-items:center;padding:0 10px;font-style:normal;white-space:nowrap;overflow:hidden;font-size:13.5px}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-left:calc(5.5em + 8px)}
+.quiz{margin-top:30px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.q p{font-weight:700;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opts button{text-align:left;min-height:44px;padding:8px 12px;border-radius:8px;border:1.5px solid var(--muted);background:var(--bg)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--bg))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.why{font-size:15px;color:var(--sub);margin:8px 0 0}
+.donebtn{margin-top:18px;min-height:48px;padding:0 20px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);font-weight:700}
+.donebtn[aria-pressed=true]{background:var(--good);border-color:var(--good);color:#fff}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:14px}
+.gloss div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.gloss b{display:block;font-size:16.5px}
+.foot{font-size:14px;color:var(--sub)}
+.tap{display:flex;align-items:flex-end;gap:12px;min-height:150px;padding:12px;background:var(--card);border-radius:10px}
+.tank{background:color-mix(in srgb,var(--blue) 30%,var(--card));border:2px solid var(--blue);border-radius:6px;transition:all .25s;display:grid;place-items:center;font-weight:700;font-size:14px;overflow:hidden;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700;color:var(--sub);flex:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<h1>Battery storage in Romania: the business case and a crash course</h1>
+<p class="lede">A battery buys electricity when it is cheap and sells it, or a grid service, when it is scarce. Can €200k build one in Romania? This page answers that with real 2026 numbers, then teaches how the whole business works in six interactive modules.</p>
+<div class="sim" id="sim">
+<div class="simhead">
+<h3>A day in the life of a 10 MW / 20 MWh battery</h3>
+<div class="legend"><span><i style="background:var(--blue)"></i>charging hours</span><span><i style="background:var(--orange)"></i>selling hours</span><span><i style="background:var(--ink);height:3px"></i>battery charge level</span></div>
+</div>
+<div class="fig" id="simfig"><svg id="simsvg" role="img" aria-label="Hourly electricity prices over one day with the battery's charge level"></svg></div>
+<div class="ctl" style="margin-top:6px"><label for="simhour">Drag through the day <output id="simhourout">20:00</output></label><input type="range" id="simhour" min="0" max="23" value="20"></div>
+<div class="readout" id="simread"></div>
+<p class="foot" style="margin:10px 0 0">Example prices for a sunny spring day, not real market data. Efficiency 87%: the battery buys about 23 MWh to sell 20 MWh.</p>
+</div>
+</div>
+</header>
+
+<nav class="mods" aria-label="Modules"><div class="wrap" id="navwrap">
+<a href="#case">Business case</a><a href="#m1" data-m="m1">1 Fundamentals</a><a href="#m2" data-m="m2">2 Batteries</a><a href="#m3" data-m="m3">3 The plant</a><a href="#m4" data-m="m4">4 Grid connection</a><a href="#m5" data-m="m5">5 Revenue</a><a href="#m6" data-m="m6">6 Development and finance</a><a href="#glossary">Glossary</a><a href="#sources">Sources</a>
+<span class="prog"><span id="progtext">0 of 6 done</span><span class="bar"><i id="progbar"></i></span></span>
+</div></nav>
+
+<main>
+<section class="band" id="case" style="background:var(--soft)"><div class="wrap">
+<div class="modhead"><div class="num">€</div><div><h2>The business case: can €200k build a grid battery?</h2><p>Not alone. A grid battery that buys cheap power and sells it dear only pays at about 5 MW, which costs around €2.4m. With €200k, the realistic routes are co-owning a bigger battery, developing a site and selling it, or a smaller business: solar plus batteries for companies.</p></div></div>
+
+<div class="callout warn"><b>If €200k is the whole budget.</b> The EU grant's smallest eligible project is 1 MW / 2 MWh, which costs about €0.7m with grid connection and permits. The grant is capped at €69,000 per MWh, not a percentage: at most €138k for that project, about 20% of its cost, and winners are the ones asking for the least. €200k of battery is only about 0.4 to 0.5 MWh: too small for the grant and below the 1 MW needed to sell into the balancing markets.</div>
+
+<h3>The options compared</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Option</th><th>Size</th><th>Total cost</th><th>The €200k is</th><th>Bank loan</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td><b>A. Build alone</b></td><td>2 MW / 4 MWh</td><td>€1.16m</td><td>all the equity</td><td>€760k; debt cover 0.87, banks want 1.2+</td><td>Too thin: a weak market loses everything</td></tr>
+<tr><td><b>B. Build with partners</b></td><td>4.9 MW / 9.8 MWh</td><td>€2.4m</td><td>a third of €600k equity</td><td>€1.3m; debt cover 1.37</td><td>The most promising route</td></tr>
+<tr><td><b>C. Develop, then sell or bring investors</b></td><td>up to 4.9 MW</td><td>€50k to €150k used</td><td>development money</td><td>none</td><td>Lower risk, smaller upside</td></tr>
+<tr><td><b>D. Build tiny</b></td><td>1 MW / 2 MWh</td><td>€0.7m</td><td>all the equity</td><td>€400k</td><td>Does not work: about −5% a year even in the base case</td></tr>
+</tbody></table></div>
+
+<div class="grid2" style="margin-top:16px">
+<div>
+<h3 style="margin-top:0">Your yearly return in three markets</h3>
+<div class="scroll"><table>
+<thead><tr><th>Option</th><th style="text-align:right">Low</th><th style="text-align:right">Base</th><th style="text-align:right">High</th></tr></thead>
+<tbody>
+<tr><td>A. Alone, 2 MW</td><td style="text-align:right;color:var(--bad)">loses all</td><td style="text-align:right">9.5%</td><td style="text-align:right;color:var(--good)">66%</td></tr>
+<tr><td>B. Partners, 4.9 MW</td><td style="text-align:right;color:var(--bad)">−22%</td><td style="text-align:right">25%</td><td style="text-align:right;color:var(--good)">64%</td></tr>
+</tbody></table></div>
+<p class="foot" style="margin-top:8px">Equity return per year over 15 years. Base: €120k per MW in year one, falling 4% a year, 15% to the trader, €50k/MWh grant, 10-year loan at 6.5%. Low: €80k falling 6%, no grant, higher costs. High: €160k falling 3%, full grant, lower costs.</p>
+</div>
+<div>
+<h3 style="margin-top:0">How each option is funded</h3>
+<div class="scroll"><table>
+<thead><tr><th>Piece</th><th style="text-align:right">A. 2 MW</th><th style="text-align:right">B. 4.9 MW</th></tr></thead>
+<tbody>
+<tr><td>Equipment and build</td><td style="text-align:right">€1,000k</td><td style="text-align:right">€2,156k</td></tr>
+<tr><td>Grid connection works</td><td style="text-align:right">€100k</td><td style="text-align:right">€150k</td></tr>
+<tr><td>Development and permits</td><td style="text-align:right">€60k</td><td style="text-align:right">€90k</td></tr>
+<tr><td><b>Total</b></td><td style="text-align:right"><b>€1,160k</b></td><td style="text-align:right"><b>€2,396k</b></td></tr>
+<tr><td>Grant (€50k/MWh)</td><td style="text-align:right">€200k</td><td style="text-align:right">€490k</td></tr>
+<tr><td>Equity</td><td style="text-align:right">€200k</td><td style="text-align:right">€600k</td></tr>
+<tr><td>Bank loan</td><td style="text-align:right">€760k</td><td style="text-align:right">€1,306k</td></tr>
+</tbody></table></div>
+<p class="foot" style="margin-top:8px">Also locked up until commissioning: a grid guarantee of 20% of the connection tariff and an ANRE guarantee of €30 per kW (€60k for 2 MW, €147k for 4.9 MW).</p>
+</div>
+</div>
+
+<div class="grid2" style="margin-top:16px">
+<div>
+<h3 style="margin-top:0">Why size decides everything</h3>
+<p>Large projects outside the US and China cost about $125 per kWh all-in. Commercial batteries of 1 to 5 MWh in Europe cost €270 to €530 per kWh installed. A small battery earns the same per MW as a big one but costs roughly twice as much, so big projects make 20%+ while small ones barely cover costs.</p>
+<h3>The market: strong today, filling up fast</h3>
+<ul>
+<li>A 2-hour battery earned about €120k to €180k per MW a year on 2025 prices (DNV).</li>
+<li>2025 day-ahead average: about €110/MWh; the biggest daily cheap-to-dear gap reached €168/MWh.</li>
+<li>Balancing demand is small: about 80 to 130 MW for FCR and 165 to 200 MW for aFRR.</li>
+<li>Installed batteries: about 600 MW at end-2025, about 1,000 MW by August 2026, more than 2 GW expected by end-2026, a 9 GW pipeline.</li>
+<li>Where batteries crowded in, prices fell: Dutch aFRR capacity went from €105 to €27 per MW-hour; German battery revenues in October 2026 were 49% below a year earlier.</li>
+<li>Helping: since 2025, stored energy is exempt from double grid tariffs.</li>
+</ul>
+</div>
+<div>
+<h3 style="margin-top:0">The EU grant (Modernisation Fund, standalone batteries)</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Term</th><th>2026 round</th></tr></thead>
+<tbody>
+<tr><td>Budget</td><td>€150m, at least 2,174 MWh</td></tr>
+<tr><td>Grant</td><td>Up to €69,000 per MWh, €15m per company</td></tr>
+<tr><td>Selection</td><td>Auction: lowest grant per MWh wins</td></tr>
+<tr><td>Project</td><td>New standalone battery, ≥1 MW, ≥2 hours, own connection</td></tr>
+<tr><td>Applicant</td><td>Any company, new ones need 100,000 lei paid-up capital; CAEN division 35</td></tr>
+<tr><td>Not covered</td><td>Land, VAT, permits, studies, financing costs</td></tr>
+<tr><td>Status</td><td>Closed 30 October 2026; next round not announced</td></tr>
+</tbody></table></div>
+</div>
+</div>
+
+<h3>Timeline to first revenue (option B)</h3>
+<div class="lane">
+<div class="node"><b>Dec 2026 to Mar 2027</b>learn, test the market, talk to traders and banks</div>
+<div class="node"><b>Feb to Jun 2027</b>find partners, set up the company</div>
+<div class="node"><b>Apr to Dec 2027</b>site, grid request, ATR</div>
+<div class="node"><b>Jul 2027 to Mar 2028</b>permits, ANRE authorisation</div>
+</div>
+<div class="lane">
+<div class="node"><b>Sep 2027 to Feb 2028</b>grant: apply, win, sign (if the next call opens like 2026's)</div>
+<div class="node"><b>Jan to Apr 2028</b>bank loan and construction contract</div>
+<div class="node"><b>May to Dec 2028</b>build and connect</div>
+<div class="node hot"><b>Mar 2029</b>first revenue; equity back about 3 years later in the base case</div>
+</div>
+<p class="foot">Staying below 5 MW avoids the new grid-capacity auctions. Once an ATR is issued, the ANRE authorisation must follow within 12 months of the connection contract and 18 months of the ATR, or the ATR lapses.</p>
+
+<div class="grid2" style="margin-top:12px">
+<div>
+<h3>Setting up the company</h3>
+<ol>
+<li>One dedicated SRL that owns only the project; agree a shareholder agreement first if partners join.</li>
+<li>CAEN code in division 35 (confirm the exact code with an accountant).</li>
+<li>Share capital: 500 lei minimum by law, but 100,000 lei to apply for the grant as a new company.</li>
+<li>Register at ONRC; register for VAT to reclaim VAT on the equipment.</li>
+<li>Accountant; 16% profit tax.</li>
+<li>Later: ANRE authorisation, a balance-responsible party or aggregator, and a trading (optimisation) contract. Under 5 MW you reach aFRR only through an aggregator.</li>
+</ol>
+</div>
+<div>
+<h3>Biggest risks</h3>
+<ul>
+<li><b>Market saturation:</b> gigawatts of batteries against balancing markets of a few hundred MW.</li>
+<li><b>Scale:</b> fixed costs make small batteries about twice as expensive per MWh.</li>
+<li><b>Grant competition:</b> big players bid low; treat the grant as upside.</li>
+<li><b>Bank financing:</b> first-time owner, merchant income; expect personal guarantees.</li>
+<li><b>Grid connection:</b> scarce capacity, rules changed twice in 2026.</li>
+<li><b>Permits:</b> rezoning farmland can take a year; pick industrial land.</li>
+<li><b>Currency:</b> revenue in lei, costs and loans in euros.</li>
+</ul>
+</div>
+</div>
+
+<h3>The smaller alternative: solar and batteries for businesses</h3>
+<div class="grid2">
+<div>
+<p>Instead of trading on the exchange, you compete with a company's electricity bill. Small firms pay about 1.40 to 1.80 lei per kWh in total (without VAT), with 1.65 to 2.15 lei estimated for winter 2026 to 2027, so every kWh produced and used on site saves a lot. Industrial solar often pays back in 3 to 5 years.</p>
+<p>A 50 kWp solar system with about 100 kWh of storage costs roughly €60k to €100k, so €200k covers two or three small-business systems. The model is energy as a service: you own the kit on the client's roof and sell them the power at a discount under a 5 to 10-year contract. Big players such as Greenvolt Next already do this.</p>
+</div>
+<div class="panel">
+<h3>Grants for this route right now</h3>
+<ul>
+<li><b>Electric Up 2</b> (SMEs, solar + storage + chargers, up to €150k): closed December 2024, no new round announced.</li>
+<li><b>AFIR scheme for farms and food processors</b> (solar with or without storage, up to 100%): closed 14 August 2026, sector-only.</li>
+<li><b>Casa Verde Baterii</b> (up to 15,000 lei): households only.</li>
+</ul>
+<p class="hint">Before selling power to a business from your own kit, check the ANRE licensing rules with a lawyer.</p>
+</div>
+</div>
+
+<h3>What to do next</h3>
+<ol>
+<li><b>Learn (now to Feb 2027):</b> work through the course below; follow OPCOM day-ahead prices. Gate: still keen after seeing the low case.</li>
+<li><b>Test the market (Q1 2027):</b> ask two traders for floor offers, two banks for terms, one builder for a quote, one or two distributors where there is grid room. Gate: debt cover of 1.2 or more.</li>
+<li><b>Find partners (Q1 to Q2 2027):</b> co-investors for €400k+ or an experienced local developer. Gate: signed term sheet, or switch to option C.</li>
+<li><b>Site and grid (Q2 to Q4 2027, €60k to €90k at risk):</b> company, land, urbanism certificate, ATR. Gate: affordable ATR in hand.</li>
+<li><b>Grant and financing:</b> apply to the next call, close the loan, sign the build contract. Only now does the big money move.</li>
+</ol>
+<p class="foot">Prepared 1 December 2026. A first-pass model with illustrative assumptions, not financial or legal advice: check every figure with a local energy lawyer, a builder and a bank before committing money.</p>
+</div></section>
+
+
+<section class="band mod" id="m1"><div class="wrap">
+<div class="modhead"><div class="num">1</div><div><h2>Electrical fundamentals</h2><p>Power (MW) is speed, energy (MWh) is distance. Mix them up and every conversation about storage goes wrong.</p></div></div>
+<div class="grid2">
+<div>
+<h3 style="margin-top:0">The water pipe analogy</h3>
+<ul>
+<li><b>Voltage (V)</b> is water pressure: higher pressure pushes harder.</li>
+<li><b>Current (A)</b> is how much water flows per second.</li>
+<li><b>Resistance (Ω)</b> is how narrow the pipe is. Ohm's law: voltage = current × resistance.</li>
+</ul>
+<h3>Power vs energy</h3>
+<p><b>Power</b> is the rate energy flows, in kW or MW (1 MW = 1,000 kW). <b>Energy</b> is the total delivered over time, in kWh or MWh. Power × time = energy. A "2 MW / 4 MWh" battery pushes 2 MW for 2 hours: the first number is the size of the tap, the second is the size of the tank.</p>
+<p><b>Duration</b> is energy ÷ power, and <b>C-rate</b> is its inverse: a 2-hour battery runs at 0.5C. Play with the tool to feel it.</p>
+</div>
+<div class="panel sticky">
+<h3>Tap and tank</h3>
+<div class="ctl"><label for="pmw">Power (the tap) <output id="pmwo"></output></label><input type="range" id="pmw" min="1" max="50" value="10"></div>
+<div class="ctl"><label for="ph">Duration <output id="pho"></output></label><input type="range" id="ph" min="0.5" max="6" step="0.5" value="2"></div>
+<div class="tap"><div class="tank" id="tank"></div></div>
+<div class="readout" id="pread"></div>
+<p class="hint">Apartment figure assumes about 7 kWh used per apartment per day.</p>
+</div>
+</div>
+
+<h3>From your kettle to a power plant</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Thing</th><th>Power</th><th>Runs for</th><th>Energy</th></tr></thead>
+<tbody>
+<tr><td>Kettle</td><td>2 kW</td><td>3 minutes</td><td>0.1 kWh</td></tr>
+<tr><td>Electric oven</td><td>3 kW</td><td>1 hour</td><td>3 kWh</td></tr>
+<tr><td>Electric car charging at home</td><td>7 kW</td><td>6 hours</td><td>42 kWh</td></tr>
+<tr><td>A typical apartment, whole day</td><td>about 0.3 kW average</td><td>24 hours</td><td>about 7 kWh</td></tr>
+<tr><td>10 MW / 20 MWh battery, full discharge</td><td>10 MW</td><td>2 hours</td><td>20,000 kWh</td></tr>
+<tr><td>A large nuclear unit</td><td>about 700 MW</td><td>24 hours</td><td>about 16,800 MWh</td></tr>
+</tbody></table></div>
+
+<div class="grid2" style="margin-top:12px">
+<div>
+<h3>AC, DC and three-phase</h3>
+<p><b>DC</b> flows one way: batteries, solar panels, phones. <b>AC</b> flips direction 50 times a second (<b>50 Hz</b> in Europe): the grid and your sockets. Because batteries are DC and the grid is AC, every plant needs an <b>inverter</b>.</p>
+<p><b>Frequency is the grid's heartbeat.</b> If consumption beats production it drops below 50 Hz; if production wins it rises. Batteries get paid to hold it at 50 Hz (Module 5).</p>
+<p><b>Three-phase</b> uses three AC waves offset by a third of a cycle. When one is at zero the others still deliver, so power flows smoothly. Anything you build will be three-phase.</p>
+</div>
+<div class="panel">
+<div class="scroll"><svg viewBox="0 0 520 170" style="width:100%;min-width:420px;display:block" role="img" aria-label="DC is a flat line, AC is one sine wave, three-phase is three offset sine waves" id="waves"></svg></div>
+</div>
+</div>
+
+<div class="grid2" style="margin-top:12px">
+<div>
+<h3>Active, reactive and apparent power</h3>
+<p>Think of a beer. <b>Active power (MW)</b> is the beer: it does the work. <b>Reactive power (MVAr)</b> is the foam: no useful work, but the grid needs it to hold voltage up. <b>Apparent power (MVA)</b> is the whole glass, and equipment is sized by it. <b>Power factor</b> = active ÷ apparent.</p>
+<p>The three form a right-angled triangle, so apparent² = active² + reactive². Grid codes ask storage plants to supply reactive power on demand, which is why inverters are bought slightly bigger than the MW you want to sell.</p>
+</div>
+<div class="panel">
+<h3>Power triangle</h3>
+<div class="ctl"><label for="tp">Active power P <output id="tpo"></output></label><input type="range" id="tp" min="1" max="20" value="8"></div>
+<div class="ctl"><label for="tq">Reactive power Q <output id="tqo"></output></label><input type="range" id="tq" min="0" max="15" value="6"></div>
+<div class="fig sm" id="trifig"><svg id="trisvg" role="img" aria-label="Power triangle drawn to scale"></svg></div>
+<div class="readout" id="triread"></div>
+</div>
+</div>
+
+<h3>Voltage levels: where a battery plugs in</h3>
+<p>Electricity travels far at high voltage because higher voltage means lower current, and lower current wastes less energy as heat. Each step between levels is a transformer.</p>
+<div class="ladder">
+<div class="node"><b>Power plant</b>generates power</div>
+<div class="node"><b>Transmission</b>HV: 110 to 400 kV, run by the TSO (Transelectrica)</div>
+<div class="node"><b>Distribution</b>MV: 6 to 35 kV (20 kV common), run by the regional DSO</div>
+<div class="node"><b>Consumers</b>LV: 230 / 400 V, homes and shops</div>
+<div class="tag">no storage here</div>
+<div class="node hot"><b>Large BESS</b>grid-scale, many MW</div>
+<div class="node hot"><b>Mid-size BESS</b>often beside a solar park</div>
+<div class="node hot"><b>Home or factory battery</b>behind the meter</div>
+</div>
+
+<div class="callout warn"><b>Common mistakes.</b> Saying "a 20 MW battery" without the MWh. Comparing projects on MW alone (two 50 MW batteries can differ 4× in energy, cost and revenue). Forgetting reactive power when sizing inverters. Ignoring the voltage level: a site by a 110 kV line is a different project from one by a 20 kV line.</div>
+
+<div class="quiz" data-quiz="m1"><h3>Check yourself</h3></div>
+<button class="donebtn" data-done="m1" aria-pressed="false">Mark module 1 as done</button>
+</div></section>
+
+<section class="band mod" id="m2"><div class="wrap">
+<div class="modhead"><div class="num">2</div><div><h2>Storage technology</h2><p>For a new stationary project the default is a lithium iron phosphate (LFP) battery. This module explains why, and how to judge a battery's quality and lifespan.</p></div></div>
+<div class="grid2">
+<div>
+<h3 style="margin-top:0">What a BESS is made of</h3>
+<p><b>BESS</b> (Battery Energy Storage System) means the whole installation: cells, racks, cooling, electronics and software.</p>
+<div class="chain">
+<div class="node"><b>Cell</b>3.2 V, about 1 kWh</div><span class="arrow">→</span>
+<div class="node"><b>Module</b>dozens of cells, tens of kWh</div><span class="arrow">→</span>
+<div class="node"><b>Rack</b>modules in series, about 1,000 to 1,500 V</div><span class="arrow">→</span>
+<div class="node hot"><b>Container</b>3 to 5 MWh in 20 ft</div>
+</div>
+<p style="margin-top:12px">So a 20 MWh project is roughly 5 containers holding thousands of cells. Series wiring raises voltage; parallel wiring raises capacity.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Chemistries compared</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Type</th><th>Strengths</th><th>Weaknesses</th></tr></thead>
+<tbody>
+<tr><td><b>LFP</b></td><td>Safer, long life, no cobalt, cheaper</td><td>Heavier per kWh</td></tr>
+<tr><td><b>NMC</b></td><td>Compact, light</td><td>Higher fire risk, shorter life</td></tr>
+<tr><td><b>Sodium-ion</b></td><td>Cheap materials, good in cold</td><td>Less proven at scale</td></tr>
+<tr><td><b>Flow (vanadium)</b></td><td>Very long life</td><td>Expensive, bulky, lower efficiency</td></tr>
+</tbody></table></div>
+<p style="margin-top:10px">Weight barely matters for a battery sitting in a field, so LFP's safety and lifespan win. You will also hear about pumped hydro, compressed air and thermal storage; investors compare you against them.</p>
+</div>
+</div>
+
+<h3>The numbers on every battery</h3>
+<div class="grid2">
+<div>
+<ul>
+<li><b>SoC (State of Charge)</b>: how full it is now, like a fuel gauge.</li>
+<li><b>DoD (Depth of Discharge)</b>: how far the gauge travels in one cycle. Deeper cycles age it faster.</li>
+<li><b>SoH (State of Health)</b>: how big the tank still is versus new. 80% SoH holds 80% of the original energy.</li>
+<li><b>Cycle</b>: one full charge plus one full discharge. Typical use is 1 to 2 a day.</li>
+<li><b>Round-trip efficiency (RTE)</b>: energy out ÷ energy in, about 85 to 90% for LFP. The rest is heat in cells, inverters, transformers and cooling: energy you paid for and cannot sell.</li>
+<li><b>Nameplate vs usable</b>: the BMS keeps buffers at top and bottom, so "10 MWh" may give you 9. Always ask which figure a supplier quotes.</li>
+</ul>
+</div>
+<div class="panel">
+<h3>The protected window</h3>
+<p style="font-size:14.5px;margin-bottom:6px">New battery, 100% SoH</p>
+<div class="window"><div class="reserve" style="width:5%"></div><div class="usable" style="width:90%">usable: 5% to 95% SoC</div><div class="reserve" style="width:5%"></div></div>
+<p style="font-size:14.5px;margin:12px 0 6px">Same battery after ageing, 80% SoH</p>
+<div style="width:80%"><div class="window"><div class="reserve" style="width:5%"></div><div class="usable" style="width:90%">same window, 20% less energy</div><div class="reserve" style="width:5%"></div></div></div>
+<p class="hint">SoC is the needle, DoD is how far it moves, SoH is the size of the dial.</p>
+</div>
+</div>
+
+<div class="grid2" style="margin-top:12px">
+<div>
+<h3>Degradation and augmentation</h3>
+<p>Every battery loses capacity in two ways. <b>Cycle ageing</b> comes from use: more and deeper cycles wear it faster. <b>Calendar ageing</b> comes from time, worse in heat and at high SoC.</p>
+<p>Warranties typically promise about 60 to 70% SoH after 10 to 15 years, under limits on cycles per day and temperature. Break the limits and the warranty can be voided.</p>
+<p><b>Augmentation</b> means adding modules later to top capacity back up, instead of oversizing on day one. Prices fall over time, so buying capacity later is often cheaper. It is a planned cost in the model.</p>
+<h3>Reading a datasheet</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Line on the sheet</th><th>What to ask</th></tr></thead>
+<tbody>
+<tr><td>Capacity (MWh)</td><td>Nameplate or usable? At what C-rate and temperature?</td></tr>
+<tr><td>Cycle life</td><td>At what DoD and temperature, and to what end SoH?</td></tr>
+<tr><td>RTE</td><td>Measured at the cell, the container, or the grid meter?</td></tr>
+<tr><td>Warranty</td><td>Years, cycles per day, throughput cap, temperature limits</td></tr>
+<tr><td>Safety tests</td><td>UL 9540A results, fire propagation between units</td></tr>
+</tbody></table></div>
+</div>
+<div class="panel sticky">
+<h3>Degradation simulator</h3>
+<div class="ctl"><label for="dfade">Capacity fade per year <output id="dfadeo"></output></label><input type="range" id="dfade" min="0.8" max="3" step="0.1" value="1.7"></div>
+<div class="ctl"><label>Augmentation</label><div class="seg" id="daug"><button data-v="0" aria-pressed="false">None</button><button data-v="6" aria-pressed="false">Year 6</button><button data-v="8" aria-pressed="true">Year 8</button><button data-v="10" aria-pressed="false">Year 10</button></div></div>
+<div class="fig sm" id="degfig"><svg id="degsvg" role="img" aria-label="State of health over 15 years"></svg></div>
+<div class="readout" id="degread"></div>
+<p class="hint">Illustrative model; real fade depends on cycling, temperature and chemistry.</p>
+</div>
+</div>
+
+<div class="callout warn"><b>Common mistakes.</b> Comparing prices per nameplate kWh when usable capacity differs. Planning 2 cycles a day on a warranty that allows 1.5. Forgetting that cooling energy lowers real RTE. Ignoring augmentation in the 15-year budget.</div>
+
+<div class="quiz" data-quiz="m2"><h3>Check yourself</h3></div>
+<button class="donebtn" data-done="m2" aria-pressed="false">Mark module 2 as done</button>
+</div></section>
+
+<section class="band mod" id="m3"><div class="wrap">
+<div class="modhead"><div class="num">3</div><div><h2>Plant components</h2><p>A storage plant is a chain: batteries store DC, inverters turn it into AC, transformers raise the voltage, switchgear connects to the grid. Software watches over every link, and the EMS decides where the profit comes from.</p></div></div>
+<div class="grid2">
+<div>
+<h3 style="margin-top:0">Explore the plant</h3>
+<p class="lanelabel" style="margin-top:0">Hardware: the energy path, both directions</p>
+<div class="chain" id="hw"></div>
+<p class="lanelabel">Software: the control layer</p>
+<div class="chain" id="sw"></div>
+</div>
+<div class="panel sticky" id="plantinfo" aria-live="polite"></div>
+</div>
+
+<div class="grid2" style="margin-top:12px">
+<div>
+<h3>Where the efficiency goes</h3>
+<p>Of every 100 MWh you buy, roughly 13 never come back. Each step takes a small cut, and auxiliary loads (mostly cooling) run even when the battery is idle.</p>
+<div id="losses"></div>
+<p class="foot">Approximate split for a modern LFP plant measured at the grid meter.</p>
+</div>
+<div>
+<h3>Thermal management and safety systems</h3>
+<p>Batteries like what people like: roughly 15 to 30 °C. Too hot and they age fast or risk fire; too cold and they lose capacity. <b>Liquid cooling</b> keeps temperatures even across racks and is now standard; <b>air cooling</b> is simpler but less precise.</p>
+<p>Around the batteries sit gas, smoke and heat detection, suppression or sprinklers, explosion venting, auxiliary power, fencing and cameras, and secure communications to the grid operator and your optimiser.</p>
+<div class="callout"><b>Why the EMS matters most for profit:</b> two identical batteries can earn very different money depending on the trading software. Many owners hire a specialist optimiser for this (Module 5).</div>
+</div>
+</div>
+
+<div class="quiz" data-quiz="m3"><h3>Check yourself</h3></div>
+<button class="donebtn" data-done="m3" aria-pressed="false">Mark module 3 as done</button>
+</div></section>
+
+<section class="band mod" id="m4"><div class="wrap">
+<div class="modhead"><div class="num">4</div><div><h2>Grid connection</h2><p>The grid connection, not the battery, is usually the scarcest and slowest part of a project. Batteries can be bought in months; a connection right can take years and decides where and how big you can build.</p></div></div>
+<div class="grid2">
+<div>
+<h3 style="margin-top:0">Who runs the grid</h3>
+<ul>
+<li><b>TSO</b>, the Transmission System Operator: high-voltage "motorways" and system balance. In Romania, <b>Transelectrica</b>. It also buys the balancing services batteries sell.</li>
+<li><b>DSO</b>, the Distribution System Operator: medium and low-voltage "local roads" in a region. Which one depends on where your land is.</li>
+<li><b>ANRE</b>, the regulator: rules, tariffs and licences.</li>
+</ul>
+<h3>Concepts to know</h3>
+<ul>
+<li><b>Connection capacity</b>: the MW you may import and export. Storage needs both directions.</li>
+<li><b>Connection queue</b>: many projects wait for the same limited capacity.</li>
+<li><b>Reinforcement costs</b>: if the network must be upgraded to take you, you may pay part of it. This can kill a site.</li>
+<li><b>Grid code</b>: the technical rulebook: response speed, behaviour in faults, reactive power.</li>
+<li><b>Fault ride-through</b>: stay connected through short voltage dips instead of tripping.</li>
+<li><b>Grid tariffs</b>: check whether storage is charged twice (when charging and when the energy is consumed later) under current Romanian rules.</li>
+</ul>
+</div>
+<div class="panel">
+<h3>The connection process</h3>
+<ol>
+<li><b>Find a site</b> near a substation or strong line with spare capacity.</li>
+<li><b>Apply</b> to the relevant operator with site documents and planned MW.</li>
+<li><b>Grid study</b>: can the network take you, and what needs reinforcing?</li>
+<li><b>ATR</b> (aviz tehnic de racordare): the technical connection permit, stating point, voltage, capacity and conditions. One of the most valuable documents in the project.</li>
+<li><b>Connection contract</b>: you pay for the works, the operator commits to build them.</li>
+<li><b>Build and commission</b>: prove the plant meets the grid code.</li>
+</ol>
+<p class="hint">Operators may require financial guarantees and deadlines to stop speculators sitting on capacity. Check the current rules early.</p>
+</div>
+</div>
+
+<h3>Four ways to deploy a battery</h3>
+<div class="quad">
+<div class="ax ay">With solar or wind</div>
+<div class="node"><b>Home or factory with solar</b>stores its own solar for the evening, buys less from the grid</div>
+<div class="node"><b>Hybrid solar or wind park</b>stores midday output, sells it later, shares the park's connection, captures curtailed energy</div>
+<div class="ax ay">Standalone</div>
+<div class="node"><b>Peak-shaving battery</b>a factory caps its peak demand, lowers grid fees, gets backup power</div>
+<div class="node hot"><b>Standalone merchant BESS</b>own connection, trades energy and sells grid services</div>
+<div></div><div class="ax">Behind the meter: saves on a bill</div><div class="ax">Front of the meter: sells to the market</div>
+</div>
+
+<div class="grid2" style="margin-top:12px">
+<div>
+<h3>Co-location and curtailment</h3>
+<p><b>Curtailment</b> is when a solar or wind park is told to cut output because the grid is full or prices are negative. A battery behind the same connection soaks up that energy and sells it in the evening. The chart shows a 50 MW solar park on a 40 MW connection: everything above the line would be thrown away without storage.</p>
+<p>Co-location also reuses a connection you already hold, which can be the fastest route to building storage.</p>
+</div>
+<div class="panel">
+<div class="fig sm" id="curtfig"><svg id="curtsvg" role="img" aria-label="Solar output above the connection limit is captured by the battery"></svg></div>
+<div class="readout" id="curtread"></div>
+</div>
+</div>
+
+<div class="quiz" data-quiz="m4"><h3>Check yourself</h3></div>
+<button class="donebtn" data-done="m4" aria-pressed="false">Mark module 4 as done</button>
+</div></section>
+
+<section class="band mod" id="m5"><div class="wrap">
+<div class="modhead"><div class="num">5</div><div><h2>Revenue streams</h2><p>A battery earns by trading energy (buy low, sell high) and by selling standby services to the grid operator. The best projects combine both: revenue stacking.</p></div></div>
+<div class="grid2">
+<div>
+<h3 style="margin-top:0">Energy arbitrage</h3>
+<p>Prices change every hour, now every 15 minutes. They are usually low at midday (solar) and at night, and high at the morning and evening peaks. In Romania wholesale power trades on <b>OPCOM</b>: the <b>PZU</b> day-ahead market, where you bid today for each interval of tomorrow, and the <b>PI</b> intraday market, which runs up to shortly before delivery and is often more volatile.</p>
+<p><b>Spread</b> is the gap between your buy and sell prices; profit depends on it, not on whether prices are high overall. The <b>duck curve</b> is the shape of demand with lots of solar: a midday dip and a steep evening ramp. On sunny, windy days prices can go <b>negative</b>: you get paid to charge.</p>
+<div class="callout warn"><b>The hard truth: cannibalisation.</b> Every new battery competes for the same spreads and service volumes, so prices for them fall as storage grows. Markets with many new batteries have already seen ancillary prices drop sharply. Model a declining curve, not today's prices forever.</div>
+</div>
+<div class="panel sticky">
+<h3>Arbitrage calculator</h3>
+<div class="ctl"><label for="ascen">Type of day</label><select id="ascen"><option value="sunny">Sunny spring day</option><option value="winter">Cold winter day</option><option value="windy">Windy, sunny weekend</option></select></div>
+<div class="ctl"><label>Battery duration (10 MW)</label><div class="seg" id="adur"><button data-v="1" aria-pressed="false">1 hour</button><button data-v="2" aria-pressed="true">2 hours</button><button data-v="4" aria-pressed="false">4 hours</button></div></div>
+<div class="ctl"><label for="arte">Round-trip efficiency <output id="arteo"></output></label><input type="range" id="arte" min="80" max="95" value="87"></div>
+<div class="fig sm" id="arbfig"><svg id="arbsvg" role="img" aria-label="Hourly prices with the hours the battery buys and sells"></svg></div>
+<div class="readout" id="arbread"></div>
+<p class="hint">Example price shapes, not OPCOM data. Before grid fees, trading fees, imbalance costs and battery wear.</p>
+</div>
+</div>
+
+<h3>Ancillary services: being on standby for the grid</h3>
+<p>The TSO keeps supply and demand balanced and holds frequency at 50 Hz. When a power plant trips, three reserves take over one after another. Batteries respond in milliseconds, which makes them ideal for the fastest.</p>
+<div class="panel">
+<div class="res"><b>FCR</b><div class="track"><i style="left:0;width:48%">automatic, in seconds: stops the fall</i></div></div>
+<div class="res"><b>aFRR</b><div class="track"><i style="left:16%;width:64%">automatic, within about 5 min: restores 50 Hz</i></div></div>
+<div class="res"><b>mFRR</b><div class="track"><i style="left:68%;width:32%">manual, about 12.5 to 15 min</i></div></div>
+<div class="ticks"><span>trip</span><span>30 s</span><span>5 min</span><span>15 min</span><span>later</span></div>
+<p class="hint">Not to scale. Timings approximate under European rules.</p>
+</div>
+<div class="grid2" style="margin-top:12px">
+<div>
+<p>You are paid two ways: a <b>capacity payment</b> (€/MW/h) for being available even if never called, and an <b>activation payment</b> (€/MWh) for energy actually delivered or absorbed. <b>Up regulation</b> means injecting more (or charging less); <b>down regulation</b> means absorbing. A battery does both, which is rare and valuable. Capacity reserved for a service cannot be used for arbitrage at the same time.</p>
+<p><b>BRP</b> (in Romanian, PRE) is the party financially responsible for differences between what you announced and what you did. <b>Imbalance settlement</b> is the bill for those differences; a battery can also earn by fixing imbalances inside a BRP's portfolio.</p>
+</div>
+<div>
+<h3 style="margin-top:0">How you sell it: contracts and risk</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Model</th><th>Who takes market risk</th><th>Income</th></tr></thead>
+<tbody>
+<tr><td><b>Merchant</b></td><td>You, fully</td><td>Highest upside, most volatile</td></tr>
+<tr><td><b>Floor + share</b></td><td>Shared: optimiser guarantees a minimum</td><td>Protected downside, some upside</td></tr>
+<tr><td><b>Tolling</b></td><td>The trader renting your battery</td><td>Fixed yearly fee, loved by banks</td></tr>
+<tr><td><b>Capacity market</b></td><td>The system</td><td>Pay for guaranteed availability; not yet major in Romania</td></tr>
+</tbody></table></div>
+<p style="margin-top:10px">Most owners hire an <b>optimiser</b> or <b>aggregator</b> that trades the battery 24/7 with algorithms for a fee or revenue share. Choosing a good one is among your most important commercial decisions.</p>
+</div>
+</div>
+
+<div class="quiz" data-quiz="m5"><h3>Check yourself</h3></div>
+<button class="donebtn" data-done="m5" aria-pressed="false">Mark module 5 as done</button>
+</div></section>
+
+<section class="band mod" id="m6"><div class="wrap">
+<div class="modhead"><div class="num">6</div><div><h2>Development and finance</h2><p>A project is judged like any investment: what does it cost, what will it earn, how risky is that income, and how long until the money comes back.</p></div></div>
+<div class="panel">
+<h3>Investment calculator</h3>
+<div class="grid2">
+<div>
+<div class="grid2" style="gap:0 18px">
+<div class="ctl"><label for="fmw">Power <output id="fmwo"></output></label><input type="range" id="fmw" min="1" max="100" value="10"></div>
+<div class="ctl"><label for="fdur">Duration <output id="fduro"></output></label><input type="range" id="fdur" min="1" max="4" value="2"></div>
+<div class="ctl"><label for="fcapex">All-in CAPEX <output id="fcapexo"></output></label><input type="range" id="fcapex" min="120" max="450" step="10" value="250"></div>
+<div class="ctl"><label for="frev">Year-1 revenue <output id="frevo"></output></label><input type="range" id="frev" min="40" max="250" step="5" value="120"></div>
+<div class="ctl"><label for="fdec">Revenue decline per year <output id="fdeco"></output></label><input type="range" id="fdec" min="0" max="12" step="0.5" value="5"></div>
+<div class="ctl"><label for="fopex">OPEX per year <output id="fopexo"></output></label><input type="range" id="fopex" min="1" max="4" step="0.25" value="2"></div>
+<div class="ctl"><label for="fdisc">Discount rate <output id="fdisco"></output></label><input type="range" id="fdisc" min="4" max="14" step="0.5" value="8"></div>
+<div class="ctl"><label for="faug">Augmentation, year 8 <output id="faugo"></output></label><input type="range" id="faug" min="0" max="20" value="8"></div>
+</div>
+<div class="seg" id="fpre" style="margin-top:4px"><button data-p="base" aria-pressed="true">Example</button><button data-p="bull" aria-pressed="false">Optimistic</button><button data-p="bear" aria-pressed="false">Pessimistic</button></div>
+</div>
+<div>
+<div class="readout big" id="finread" style="margin-top:0"></div>
+<div class="fig sm" id="finfig" style="margin-top:10px"><svg id="finsvg" role="img" aria-label="Yearly and cumulative cash flow"></svg></div>
+</div>
+</div>
+<p class="hint">15-year life. Revenue in € per kW of power per year; CAPEX in € per kWh of storage; OPEX and augmentation as % of CAPEX. Illustrative, not a forecast.</p>
+</div>
+
+<div class="grid2" style="margin-top:12px">
+<div>
+<h3>The metrics in plain language</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Metric</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><b>CAPEX / OPEX</b></td><td>One-off build cost / yearly running cost (maintenance, insurance, land, grid and optimiser fees)</td></tr>
+<tr><td><b>Payback</b></td><td>Years until earnings equal the investment</td></tr>
+<tr><td><b>NPV</b></td><td>All future cash in today's money, minus the investment. Positive means value is created</td></tr>
+<tr><td><b>IRR</b></td><td>The yearly return the project earns; compare it with your cost of capital plus a risk margin</td></tr>
+<tr><td><b>LCOS</b></td><td>All-in lifetime cost per MWh delivered</td></tr>
+<tr><td><b>DSCR</b></td><td>Yearly cash ÷ loan repayments; banks want comfortably above 1</td></tr>
+</tbody></table></div>
+<p style="margin-top:10px"><b>Merchant risk</b> is the chance market revenue comes in below forecast. Banks lend more, and more cheaply, against contracted revenue (tolling, floors).</p>
+</div>
+<div>
+<h3>Contracts and partners</h3>
+<ul>
+<li><b>EPC contractor</b>: designs, buys and builds the plant for a fixed price and date, taking construction risk off you.</li>
+<li><b>O&amp;M contract</b>: who keeps it running and fixes it.</li>
+<li><b>LTSA</b>: long-term service deal with the battery supplier.</li>
+<li><b>Performance guarantees</b>: capacity (SoH), availability (often 97%+), RTE, with penalties if missed.</li>
+<li><b>Warranty</b>: what is replaced, under which usage limits.</li>
+<li><b>Optimisation agreement</b>: the deal with your trader.</li>
+</ul>
+<h3>Funding</h3>
+<p>EU-backed programmes such as the <b>Modernisation Fund</b> and <b>PNRR</b> have run storage grant calls in Romania. Grants cut CAPEX but carry deadlines and conditions; check what is open when you are ready.</p>
+</div>
+</div>
+
+<h3>Development roadmap</h3>
+<p>Permits and the grid connection run in parallel. A permitted site without a connection, or the reverse, cannot be financed.</p>
+<p class="lanelabel">Land and permits</p>
+<div class="lane"><div class="node"><b>Land rights</b>own, lease or superficie</div><div class="node"><b>Urbanism certificate</b>what is needed to build</div><div class="node"><b>PUZ + environment</b>zoning, eco approval, land out of agricultural use</div><div class="node"><b>Building permit</b>autorizație de construire</div></div>
+<p class="lanelabel">Grid connection</p>
+<div class="lane"><div class="node"><b>Connection request</b>to the DSO or TSO</div><div class="node"><b>Grid study</b>can the grid take it?</div><div class="node hot"><b>ATR</b>the connection permit, usually the slowest step</div><div class="node"><b>Grid contract</b>pay for the works</div></div>
+<p class="lanelabel">Once both are done</p>
+<div class="lane"><div class="node"><b>Financing (FID)</b>equity, loans, grants</div><div class="node"><b>Construction</b>EPC builds the plant</div><div class="node"><b>Commissioning</b>tests and grid-code checks, ANRE licence</div><div class="node"><b>Operation</b>trade, maintain, earn</div></div>
+<p class="foot">Simplified; rules and thresholds change. Work with a local specialist before committing money.</p>
+
+<div class="grid2" style="margin-top:12px">
+<div>
+<h3>Safety: four layers</h3>
+<p><b>Thermal runaway</b> is a cell overheating and setting off its neighbours, which can cause fire or explosion. Everything in battery safety exists to prevent or contain it.</p>
+<div class="chain">
+<div class="node"><b>Prevent</b>LFP cells, BMS limits, cooling</div><span class="arrow">→</span>
+<div class="node"><b>Detect</b>gas, smoke and heat sensors</div><span class="arrow">→</span>
+<div class="node"><b>Suppress</b>aerosol, sprinklers, venting</div><span class="arrow">→</span>
+<div class="node"><b>Contain</b>spacing, walls, fire-service plan</div>
+</div>
+</div>
+<div>
+<h3>Standards insurers will ask about</h3>
+<ul>
+<li><b>NFPA 855</b>: installation of storage systems.</li>
+<li><b>UL 9540 / UL 9540A</b>: system safety and fire-propagation testing.</li>
+<li><b>IEC 62933</b>: international storage standards.</li>
+</ul>
+<p>Agree an emergency response plan with the local fire service before you operate.</p>
+</div>
+</div>
+
+<div class="quiz" data-quiz="m6"><h3>Check yourself</h3></div>
+<button class="donebtn" data-done="m6" aria-pressed="false">Mark module 6 as done</button>
+</div></section>
+
+<section class="band" id="glossary" style="background:var(--y);color:var(--yink)"><div class="wrap">
+<h2>Glossary</h2>
+<div style="max-width:420px;margin-top:14px"><input type="search" id="gq" placeholder="Search terms, e.g. aFRR" aria-label="Search the glossary"></div>
+<div class="gloss" id="gl" style="color:var(--ink)"></div>
+<h3 style="margin-top:32px">Study plan</h3>
+<ol>
+<li><b>Week 1:</b> Modules 1 and 2. Explain MW vs MWh, RTE and degradation to someone else.</li>
+<li><b>Week 2:</b> Modules 3 and 4. Sketch the plant chain from memory and list the connection steps.</li>
+<li><b>Week 3:</b> Modules 5 and 6. Build your own spreadsheet version of the investment calculator.</li>
+<li><b>Ongoing:</b> check OPCOM day-ahead prices daily for two weeks and note the spread. Nothing builds intuition faster.</li>
+</ol>
+<p>Read next: the Lazard Levelized Cost of Storage report, IRENA publications on storage, Modo Energy's research on European battery markets, and the Transelectrica, ANRE and OPCOM websites.</p>
+</div></section>
+<section class="band" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ul class="foot" style="font-size:15px;max-width:none">
+<li><a href="https://www.energiaestrategica.com/en/notes/rumania-lanza-subasta-de-150-millones-para-adjudicar-2174-mwh-en-baterias">Energía Estratégica: Romania's €150m storage call terms</a></li>
+<li><a href="https://www.romania-insider.com/bolojan-funds-battery-energy-storage-projects-august-2026">Romania Insider: call dates and eligibility</a></li>
+<li><a href="https://www.dnv.com/article/why-romania-is-emerging-as-a-prime-battery-storage-market-in-europe/">DNV: Why Romania is emerging as a prime battery market</a></li>
+<li><a href="https://www.photonenergy.com/uploads/photon-energy/global/bess/white-paper/photon-energy-bess-financial-analysis-q4-2025.pdf">Photon Energy BESS analysis, Q4 2025</a></li>
+<li><a href="https://www.romania-insider.com/battery-storage-pipeline-romania-july-2026">Romania Insider: pipeline over 9 GW</a></li>
+<li><a href="https://www.romania-insider.com/battery-storage-capacity-romania-august-2026">Romania Insider: storage near 2,000 MWh in August 2026</a></li>
+<li><a href="https://modoenergy.com/research/nl-netherlands-bess-capacity-market-tennet-afrr-2026">Modo Energy: Dutch aFRR prices</a> and <a href="https://modoenergy.com/research/germany-bess-benchmark-report-revenues-wind-autumn-drop-ancillary-saturation">German revenues, October 2026</a></li>
+<li><a href="https://ember-energy.org/latest-insights/how-cheap-is-battery-storage/">Ember: all-in battery project costs</a></li>
+<li><a href="https://www.pvb.com/blog/how-much-does-a-ci-bess-really-cost-in-2026-europe-total-installed-cost-guide-for-cfos-updated-march-2026/">PVB: commercial battery installed costs, 2026</a></li>
+<li><a href="https://cms.law/en/rou/legal-updates/romania-removes-double-taxation-of-stored-electricity-from-the-legal-framework">CMS: double taxation removed</a> and <a href="https://cms.law/en/rou/legal-updates/romania-tightens-electricity-grid-access-and-licensing">ANRE Orders 15 and 16/2026</a></li>
+<li><a href="https://agerpres.ro/economic/2024/07/30/anre-mecanism-de-alocare-a-capacitatii-retelei-electrice-bazat-pe-licitatie-pentru-recordarea-locuri--1334509">Agerpres: grid capacity auctions from 5 MW</a></li>
+<li><a href="https://onrc.ro/index.php/ro/14-infiintari-firme">ONRC: minimum share capital</a></li>
+<li><a href="https://startupcafe.ro/firme-mici-plata-scump-criza-nu-provocat-patroni-imm-romania-masuri-crestere-costuri-energia-105259">StartupCafe: what small firms pay for electricity</a></li>
+<li><a href="https://economedia.ro/cat-costa-sa-ai-o-firma-independenta-energetic-in-2026-si-ce-optiuni-de-finantare-exista.html">Economedia: commercial solar and storage costs</a></li>
+<li><a href="https://newsweek.ro/economie/cum-poti-sa-ti-pui-centrala-de-panouri-fotovoltaice-gratis-si-sa-ti-faci-firma-independenta-energetic">Newsweek Romania: on-site solar PPAs for firms</a></li>
+<li><a href="https://agerpres.ro/economic/2024/12/17/ministrul-energiei-au-fost-depuse-2-859-proiecte-in-cadrul-programului-electricup-2--1404729">Agerpres: Electric Up 2</a>, <a href="https://www.capital.ro/finantare-de-265-milioane-de-euro-pentru-panouri-solare-fermierii-pot-depune-proiecte-incepand-din-15-iunie.html">Capital: AFIR solar scheme</a>, <a href="https://www.puterea.ro/?p=577687">Puterea: Casa Verde Baterii</a></li>
+</ul>
+</div></section>
+
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const store = {get(k, d){try{const v = localStorage.getItem('esc:' + k); return v ? JSON.parse(v) : d;}catch(e){return d;}}, set(k, v){try{localStorage.setItem('esc:' + k, JSON.stringify(v));}catch(e){}}};
+const eur = v => (v < 0 ? '−' : '') + '€' + Math.abs(Math.round(v)).toLocaleString('en-GB');
+const eurM = v => (v < 0 ? '−' : '') + '€' + Math.abs(v / 1e6).toFixed(2) + 'm';
+const hh = h => String(h).padStart(2, '0') + ':00';
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n);
+const stat = (label, value) => `<div class="stat"><span>${label}</span><b>${value}</b></div>`;
+const observe = (el, fn) => {const ro = new ResizeObserver(fn); ro.observe(el); return ro;};
+
+const PRICES = {
+ sunny: [95,88,84,82,85,95,120,140,115,80,50,30,15,10,20,45,85,130,175,210,190,150,120,105],
+ winter: [110,105,100,98,100,110,140,175,170,150,135,125,120,118,122,135,165,200,190,170,150,135,125,115],
+ windy: [40,30,20,10,5,0,-10,-5,10,20,25,15,5,-20,-15,0,30,70,95,110,90,70,55,45]
+};
+const pick = (prices, n) => {
+ const idx = prices.map((p, h) => h);
+ const buy = [...idx].sort((a, b) => prices[a] - prices[b]).slice(0, n);
+ const sell = [...idx].sort((a, b) => prices[b] - prices[a]).slice(0, n);
+ return {buy, sell};
+};
+
+function drawPrice(svg, prices, buy, sell, opt){
+ const W = svg.clientWidth, H = svg.clientHeight; if(!W || !H) return;
+ const l = 48, r = opt.soc ? 40 : 12, t = 26, b = 28, pw = W - l - r, ph = H - t - b;
+ const lo = Math.min(0, Math.floor(Math.min(...prices) / 50) * 50), hi = Math.ceil(Math.max(...prices) / 50) * 50 + (opt.room || 0);
+ const Y = v => t + (hi - v) / (hi - lo) * ph, band = pw / 24, bw = Math.max(4, band * 0.66);
+ const step = (hi - lo) > 250 ? 100 : 50;
+ let s = '';
+ for(let v = lo; v <= hi; v += step) s += `<line x1="${l}" x2="${l + pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="13" fill="var(--sub)">€${v}</text>`;
+ if(opt.cur != null) s += `<rect x="${l + opt.cur * band}" y="${t}" width="${band}" height="${ph}" fill="var(--soft)"/>`;
+ prices.forEach((p, h) => {
+  const c = buy.includes(h) ? 'var(--blue)' : sell.includes(h) ? 'var(--orange)' : 'var(--muted)';
+  const y1 = Math.min(Y(p), Y(0)), y2 = Math.max(Y(p), Y(0));
+  s += `<rect x="${l + h * band + (band - bw) / 2}" y="${y1}" width="${bw}" height="${Math.max(1, y2 - y1)}" rx="2" fill="${c}"><title>${hh(h)}: €${p}/MWh</title></rect>`;
+  if((buy.includes(h) || sell.includes(h)) && W >= 520 && buy.length <= 2 && !opt.soc) s += `<text x="${l + h * band + band / 2}" y="${p >= 0 ? Y(p) - 6 : Y(p) + 15}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">€${p}</text>`;
+ });
+ s += `<line x1="${l}" x2="${l + pw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--sub)"/>`;
+ const xs = W < 520 ? 6 : 3;
+ for(let h = 0; h < 24; h += xs) s += `<text x="${l + h * band + band / 2}" y="${H - 8}" text-anchor="middle" font-size="13" fill="var(--sub)">${hh(h)}</text>`;
+ if(opt.soc){
+  const SY = v => t + (1 - v / 100) * ph;
+  const pts = opt.soc.map((v, i) => `${i ? 'L' : 'M'}${l + i * band} ${SY(v)}`).join('');
+  s += `<path d="${pts}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  [0, 50, 100].forEach(v => s += `<text x="${l + pw + 6}" y="${SY(v) + 4}" font-size="12.5" fill="var(--sub)">${v}%</text>`);
+ }
+ svg.innerHTML = s;
+}
+
+/* hero simulator */
+{
+ const prices = PRICES.sunny, {buy, sell} = pick(prices, 2), MW = 10, RTE = 0.87;
+ const soc = [10]; const cash = [];
+ let c = 0;
+ prices.forEach((p, h) => {
+  let s = soc[h];
+  if(buy.includes(h)){ s += 45; c -= MW / RTE * p; }
+  else if(sell.includes(h)){ s -= 45; c += MW * p; }
+  soc.push(s); cash.push(c);
+ });
+ const svg = $('#simsvg'), sl = $('#simhour');
+ const render = () => {
+  const h = +sl.value;
+  $('#simhourout').textContent = hh(h) + ' to ' + hh((h + 1) % 24);
+  drawPrice(svg, prices, buy, sell, {cur: h, soc});
+  const act = buy.includes(h) ? 'Charging' : sell.includes(h) ? 'Selling' : 'Waiting';
+  $('#simread').innerHTML = stat('Price this hour', '€' + prices[h] + '/MWh') + stat('Battery is', act) + stat('Charge level', soc[h + 1] + '%') + stat('Cash so far today', eur(cash[h]));
+ };
+ sl.addEventListener('input', render);
+ observe($('#simfig'), render);
+}
+
+/* tap and tank */
+{
+ const mw = $('#pmw'), h = $('#ph');
+ const render = () => {
+  const P = +mw.value, D = +h.value, E = P * D;
+  $('#pmwo').textContent = P + ' MW'; $('#pho').textContent = D + ' h';
+  const tank = $('#tank');
+  tank.style.width = (D / 6 * 100) + '%'; tank.style.height = (24 + P * 2.4) + 'px';
+  tank.textContent = E + ' MWh';
+  $('#pread').innerHTML = stat('Energy stored', E + ' MWh') + stat('C-rate', (1 / D).toFixed(2) + 'C') + stat('Apartment-days', Math.round(E * 1000 / 7).toLocaleString('en-GB'));
+ };
+ [mw, h].forEach(e => e.addEventListener('input', render)); render();
+}
+
+/* waveforms */
+{
+ const wave = (x0, ph, w) => Array.from({length: 81}, (_, i) => `${i ? 'L' : 'M'}${(x0 + i * w / 80).toFixed(1)} ${(95 - 38 * Math.sin(i / 80 * 4 * Math.PI + ph)).toFixed(1)}`).join('');
+ const box = x => `<rect x="${x - 6}" y="44" width="160" height="102" rx="8" fill="none" stroke="var(--muted)"/><line x1="${x}" x2="${x + 148}" y1="95" y2="95" stroke="var(--line)" stroke-dasharray="4 4"/>`;
+ $('#waves').innerHTML = box(10) + box(184) + box(358) +
+ `<path d="M10 66H158" stroke="var(--ink)" stroke-width="2.5" fill="none"/>` +
+ `<path d="${wave(184, 0, 148)}" stroke="var(--blue)" stroke-width="2.5" fill="none"/>` +
+ [0, 2, 4].map((k, i) => `<path d="${wave(358, k * Math.PI / 3, 148)}" stroke="${['var(--blue)', 'var(--orange)', 'var(--good)'][i]}" stroke-width="2" fill="none"/>`).join('') +
+ `<text x="4" y="30" font-size="15" font-weight="700" fill="var(--ink)">DC: one direction</text><text x="178" y="30" font-size="15" font-weight="700" fill="var(--ink)">AC single-phase</text><text x="352" y="30" font-size="15" font-weight="700" fill="var(--ink)">AC three-phase</text>` +
+ `<text x="4" y="164" font-size="13" fill="var(--sub)">batteries, solar, phones</text><text x="178" y="164" font-size="13" fill="var(--sub)">home sockets, 230 V</text><text x="352" y="164" font-size="13" fill="var(--sub)">industry, grid, your plant</text>`;
+ $('#waves').querySelectorAll('text').forEach(t => t.style.stroke = 'var(--soft)');
+}
+
+/* power triangle */
+{
+ const p = $('#tp'), q = $('#tq'), svg = $('#trisvg');
+ const render = () => {
+  const P = +p.value, Q = +q.value, S = Math.hypot(P, Q), pf = P / S;
+  $('#tpo').textContent = P + ' MW'; $('#tqo').textContent = Q + ' MVAr';
+  $('#triread').innerHTML = stat('Apparent S', S.toFixed(1) + ' MVA') + stat('Power factor', pf.toFixed(2));
+  const W = svg.clientWidth, H = svg.clientHeight; if(!W) return;
+  const k = Math.min((W - 150) / 20, (H - 50) / 15), x0 = 30, y0 = H - 30, x1 = x0 + P * k, y1 = y0 - Q * k;
+  svg.innerHTML = `<path d="M${x0} ${y0}H${x1}" stroke="var(--blue)" stroke-width="5"/><path d="M${x1} ${y0}V${y1}" stroke="var(--orange)" stroke-width="5"/><path d="M${x0} ${y0}L${x1} ${y1}" stroke="var(--ink)" stroke-width="2.5"/>` +
+  `<text x="${x0}" y="${y0 + 22}" font-size="13.5" font-weight="700" fill="var(--blue)">P ${P} MW</text>` +
+  `<text x="${x1 + 8}" y="${(y0 + y1) / 2 + 5}" font-size="13.5" font-weight="700" fill="var(--orange)">Q ${Q} MVAr</text>` +
+  (Q > 1 ? `<text x="${(x0 + x1) / 2 - 10}" y="${(y0 + y1) / 2 - 10}" text-anchor="end" font-size="13.5" font-weight="700" fill="var(--ink)">S ${S.toFixed(1)} MVA</text>` : '');
+  svg.querySelectorAll('text').forEach(t => t.style.stroke = 'var(--soft)');
+ };
+ [p, q].forEach(e => e.addEventListener('input', render)); observe($('#trifig'), render);
+}
+
+/* degradation */
+{
+ const fade = $('#dfade'), svg = $('#degsvg'); let aug = 8;
+ const seg = $('#daug');
+ seg.addEventListener('click', e => {const b = e.target.closest('button'); if(!b) return; aug = +b.dataset.v; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render();});
+ const render = () => {
+  const f = +fade.value / 100; $('#dfadeo').textContent = fade.value + '%';
+  const base = Array.from({length: 16}, (_, t) => 100 * (1 - f) ** t);
+  const ag = base.map((v, t) => aug && t >= aug ? 95 * (1 - f) ** (t - aug) : v);
+  const floor = base.findIndex(v => v < 70);
+  $('#degread').innerHTML = stat('Year 15, no augmentation', base[15].toFixed(0) + '%') + (aug ? stat('Year 15, augmented', ag[15].toFixed(0) + '%') : stat('Falls below 70%', floor < 0 ? 'not within 15 yrs' : 'year ' + floor));
+  const W = svg.clientWidth, H = svg.clientHeight; if(!W) return;
+  const l = 44, r = 14, t = 12, b = 26, X = y => l + y / 15 * (W - l - r), Y = v => t + (100 - v) / 50 * (H - t - b);
+  let s = '';
+  [50, 60, 70, 80, 90, 100].forEach(v => s += `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12.5" fill="var(--sub)">${v}%</text>`);
+  [0, 5, 10, 15].forEach(y => s += `<text x="${X(y)}" y="${H - 6}" text-anchor="middle" font-size="12.5" fill="var(--sub)">yr ${y}</text>`);
+  s += `<line x1="${l}" x2="${W - r}" y1="${Y(70)}" y2="${Y(70)}" stroke="var(--bad)" stroke-dasharray="5 4"/><text x="${l + 6}" y="${Y(70) + 16}" font-size="12.5" fill="var(--bad)">typical warranty floor</text>`;
+  const line = (arr, c, w) => `<path d="${arr.map((v, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(v)}`).join('')}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+  s += line(base, 'var(--sub)', 2);
+  if(aug) s += line(ag, 'var(--blue)', 3);
+  svg.innerHTML = s; svg.querySelectorAll('text').forEach(t => t.style.stroke = 'var(--card)');
+ };
+ fade.addEventListener('input', render); observe($('#degfig'), render);
+}
+
+/* plant explorer */
+{
+ const HW = [
+  ['bat', 'Batteries', 'Cells, racks, containers. Store energy as DC. LFP is the standard; sized in MWh, with usable capacity below nameplate.'],
+  ['pcs', 'Inverter (PCS)', 'The Power Conversion System turns DC into AC when selling and AC into DC when charging, so it must be bidirectional. It also supplies the reactive power the grid code demands. Often packaged with a transformer as a "skid".'],
+  ['tr', 'Transformer', 'Steps voltage up from the inverter (often under 1 kV) to medium voltage, e.g. 20 kV, and sometimes again to 110 kV at a substation. Rated in MVA.'],
+  ['sg', 'Switchgear and meter', 'Circuit breakers and disconnectors that open and close connections safely and isolate faults. The official meter here measures what you import and export: it is what you are paid on.'],
+  ['grid', 'Grid', 'The DSO or TSO network at your connection point, with its capacity limits and grid-code rules.']
+ ];
+ const SW = [
+  ['bms', 'BMS', 'Battery Management System: watches every cell\'s voltage, temperature and SoC, balances cells, and shuts things down if anything is unsafe. The battery\'s nervous system.'],
+  ['ems', 'EMS', 'Energy Management System: decides when to charge, discharge and which service to sell, from prices and grid signals. The trader, and the biggest lever on profit.'],
+  ['ppc', 'PPC and SCADA', 'The Power Plant Controller makes the whole plant answer grid operator commands within seconds; SCADA is the remote control room that monitors and controls everything.'],
+  ['opt', 'Optimiser', 'An outside specialist that plugs into your EMS and trades the battery 24/7 across markets for a fee or revenue share.']
+ ];
+ const all = Object.fromEntries([...HW, ...SW].map(x => [x[0], x]));
+ const btn = x => `<button class="node${x[0] === 'ems' ? ' hot' : ''}" data-k="${x[0]}" aria-pressed="false"><b>${x[1]}</b></button>`;
+ $('#hw').innerHTML = HW.map(btn).join('<span class="arrow">⇄</span>');
+ $('#sw').innerHTML = SW.map(btn).join('');
+ const show = k => {
+  const x = all[k];
+  $$('#m3 button.node').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  $('#plantinfo').innerHTML = `<h3>${x[1]}</h3><p>${x[2]}</p><p class="hint">Click any part of the chain to read about it.</p>`;
+ };
+ $('#m3').addEventListener('click', e => {const b = e.target.closest('button.node'); if(b) show(b.dataset.k);});
+ show('pcs');
+ const L = [['Bought from the grid', 100, 'var(--muted)'], ['Transformer losses', 1.5, 'var(--bad)'], ['Inverter losses', 3, 'var(--bad)'], ['Cell losses', 4.5, 'var(--bad)'], ['Cooling and auxiliaries', 4, 'var(--bad)']];
+ const out = 100 - L.slice(1).reduce((s, x) => s + x[1], 0);
+ $('#losses').innerHTML = [...L, ['Sold back to the grid', out, 'var(--blue)']].map(x => `<div style="display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin-bottom:6px;font-size:15px"><span>${x[0]}</span><span style="height:18px;border-radius:4px;background:${x[2]};width:${Math.max(x[1], 1.5)}%"></span><b style="text-align:right;white-space:nowrap">${x[1]} MWh</b></div>`).join('');
+}
+
+/* curtailment */
+{
+ const svg = $('#curtsvg'), cap = 40;
+ const solar = Array.from({length: 24}, (_, h) => h < 6 || h > 19 ? 0 : Math.round(50 * Math.sin((h - 6) / 14 * Math.PI) * 10) / 10);
+ const spill = solar.reduce((s, v) => s + Math.max(0, v - cap), 0);
+ $('#curtread').innerHTML = stat('Energy above the limit', spill.toFixed(0) + ' MWh') + stat('With a battery', 'sold at night');
+ const render = () => {
+  const W = svg.clientWidth, H = svg.clientHeight; if(!W) return;
+  const l = 40, r = 12, t = 14, b = 26, X = h => l + h / 23 * (W - l - r), Y = v => t + (55 - v) / 55 * (H - t - b);
+  const area = solar.map((v, h) => `${h ? 'L' : 'M'}${X(h)} ${Y(v)}`).join('') + `L${X(23)} ${Y(0)}L${X(0)} ${Y(0)}Z`;
+  const clip = solar.map((v, h) => `${h ? 'L' : 'M'}${X(h)} ${Y(Math.min(v, cap))}`).join('') + `L${X(23)} ${Y(0)}L${X(0)} ${Y(0)}Z`;
+  let s = `<path d="${area}" fill="var(--orange)" opacity=".85"/><path d="${clip}" fill="var(--y)"/>`;
+  s += `<line x1="${l}" x2="${W - r}" y1="${Y(cap)}" y2="${Y(cap)}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${W - r}" y="${Y(cap) - 6}" text-anchor="end" font-size="12.5" fill="var(--ink)">40 MW connection limit</text>`;
+  s += `<text x="${X(11.5)}" y="${Y(50) - 4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--orange)">into the battery</text>`;
+  [0, 20, 40].forEach(v => s += `<text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12.5" fill="var(--sub)">${v}</text>`);
+  [0, 6, 12, 18].forEach(h => s += `<text x="${X(h)}" y="${H - 6}" text-anchor="middle" font-size="12.5" fill="var(--sub)">${hh(h)}</text>`);
+  s += `<text x="${l}" y="${t + 2}" font-size="12.5" fill="var(--sub)">MW</text>`;
+  svg.innerHTML = s; svg.querySelectorAll('text').forEach(t => t.style.stroke = 'var(--card)');
+ };
+ observe($('#curtfig'), render);
+}
+
+/* arbitrage calculator */
+{
+ let dur = 2; const scen = $('#ascen'), rte = $('#arte'), svg = $('#arbsvg'), seg = $('#adur');
+ const saved = store.get('arb', null);
+ if(saved){scen.value = saved.s; rte.value = saved.r; dur = saved.d;}
+ seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.v === dur));
+ seg.addEventListener('click', e => {const b = e.target.closest('button'); if(!b) return; dur = +b.dataset.v; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render();});
+ const render = () => {
+  const prices = PRICES[scen.value], {buy, sell} = pick(prices, dur), R = rte.value / 100, MW = 10;
+  $('#arteo').textContent = rte.value + '%';
+  const avg = a => a.reduce((s, h) => s + prices[h], 0) / a.length;
+  const sold = MW * dur, bought = sold / R, cost = bought * avg(buy), rev = sold * avg(sell), m = rev - cost;
+  $('#arbread').innerHTML = stat('Spread', '€' + Math.round(avg(sell) - avg(buy)) + '/MWh') + stat('Margin today', eur(m)) + stat('If 250 days like this', eurM(m * 250));
+  drawPrice(svg, prices, buy, sell, {room: 20});
+  svg.querySelectorAll('text').forEach(t => t.style.stroke = 'var(--soft)');
+  store.set('arb', {s: scen.value, r: rte.value, d: dur});
+ };
+ scen.addEventListener('change', render); rte.addEventListener('input', render); observe($('#arbfig'), render);
+}
+
+/* investment calculator */
+{
+ const ids = ['fmw', 'fdur', 'fcapex', 'frev', 'fdec', 'fopex', 'fdisc', 'faug'];
+ const el = Object.fromEntries(ids.map(i => [i, $('#' + i)]));
+ const PRE = {base: [10, 2, 250, 120, 5, 2, 8, 8], bull: [10, 2, 200, 160, 3, 1.75, 7, 6], bear: [10, 2, 300, 90, 8, 2.5, 10, 10]};
+ const saved = store.get('fin', null);
+ if(saved) ids.forEach((i, k) => el[i].value = saved[k]);
+ const svg = $('#finsvg');
+ const fmt = {fmw: v => v + ' MW', fdur: v => v + ' h', fcapex: v => '€' + v + '/kWh', frev: v => '€' + v + '/kW', fdec: v => v + '%', fopex: v => v + '%', fdisc: v => v + '%', faug: v => v + '%'};
+ const render = () => {
+  const v = Object.fromEntries(ids.map(i => [i, +el[i].value]));
+  ids.forEach(i => $('#' + i + 'o').textContent = fmt[i](v[i]));
+  const capex = v.fmw * v.fdur * 1000 * v.fcapex, life = 15, r = v.fdisc / 100;
+  const cf = [-capex];
+  for(let t = 1; t <= life; t++) cf.push(v.fmw * 1000 * v.frev * (1 - v.fdec / 100) ** (t - 1) - capex * v.fopex / 100 - (t === 8 ? capex * v.faug / 100 : 0));
+  const npvAt = rate => cf.reduce((s, c, t) => s + c / (1 + rate) ** t, 0);
+  let irr = null;
+  if(npvAt(0) > 0){let a = 0, b = 1; for(let i = 0; i < 60; i++){const m = (a + b) / 2; npvAt(m) > 0 ? a = m : b = m;} irr = a;}
+  let cum = 0, pb = null; const cums = cf.map((c, t) => {const prev = cum; cum += c; if(pb == null && t > 0 && cum >= 0) pb = t - 1 + (-prev) / c; return cum;});
+  $('#finread').innerHTML = stat('Total CAPEX', eurM(capex)) + stat('Payback', pb == null ? 'not in 15 yrs' : pb.toFixed(1) + ' yrs') + stat('NPV at ' + v.fdisc + '%', eurM(npvAt(r))) + stat('IRR', irr == null ? 'below 0%' : (irr * 100).toFixed(1) + '%');
+  store.set('fin', ids.map(i => el[i].value));
+  const W = svg.clientWidth, H = svg.clientHeight; if(!W) return;
+  const lo = Math.min(...cums, ...cf), hi = Math.max(...cums, ...cf, 0);
+  const l = 56, rr = 10, t = 34, b = 26, band = (W - l - rr) / 16, Y = x => t + (hi - x) / (hi - lo || 1) * (H - t - b), cx = k => l + k * band + band / 2;
+  let s = '';
+  const st = Math.pow(10, Math.floor(Math.log10((hi - lo) / 3 || 1))) * (((hi - lo) / 3) / Math.pow(10, Math.floor(Math.log10((hi - lo) / 3 || 1))) > 5 ? 5 : ((hi - lo) / 3) / Math.pow(10, Math.floor(Math.log10((hi - lo) / 3 || 1))) > 2 ? 2 : 1);
+  for(let x = Math.ceil(lo / st) * st; x <= hi; x += st) s += `<line x1="${l}" x2="${W - rr}" y1="${Y(x)}" y2="${Y(x)}" stroke="${Math.abs(x) < 1 ? 'var(--sub)' : 'var(--line)'}"/><text x="${l - 6}" y="${Y(x) + 4}" text-anchor="end" font-size="12.5" fill="var(--sub)">${eurM(x).replace('.00', '')}</text>`;
+  cf.forEach((c, k) => {const y1 = Math.min(Y(c), Y(0)), y2 = Math.max(Y(c), Y(0)); s += `<rect x="${cx(k) - band * 0.3}" y="${y1}" width="${band * 0.6}" height="${Math.max(1, y2 - y1)}" rx="2" fill="${c >= 0 ? 'var(--good)' : 'var(--bad)'}" opacity=".5"><title>Year ${k}: ${eurM(c)}</title></rect>`;});
+  s += `<path d="${cums.map((c, k) => `${k ? 'L' : 'M'}${cx(k)} ${Y(c)}`).join('')}" fill="none" stroke="var(--blue)" stroke-width="3"/>`;
+  if(pb != null) s += `<line x1="${l + (pb + 0.5) * band}" x2="${l + (pb + 0.5) * band}" y1="${t}" y2="${H - b}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${l + (pb + 0.5) * band + 6}" y="${t + 12}" font-size="12.5" font-weight="700" fill="var(--ink)">payback</text>`;
+  const xs = W < 520 ? 5 : 1;
+  cf.forEach((c, k) => {if(k % xs === 0) s += `<text x="${cx(k)}" y="${H - 6}" text-anchor="middle" font-size="12.5" fill="var(--sub)">${k}</text>`;});
+  s += `<text x="${W - rr}" y="${Y(cums[15]) - 8}" text-anchor="end" font-size="12.5" font-weight="700" fill="var(--blue)">cumulative ${eurM(cums[15])}</text>`;
+  svg.innerHTML = s; svg.querySelectorAll('text').forEach(t => t.style.stroke = 'var(--card)');
+ };
+ ids.forEach(i => el[i].addEventListener('input', () => {$$('#fpre button').forEach(b => b.setAttribute('aria-pressed', false)); render();}));
+ $('#fpre').addEventListener('click', e => {const b = e.target.closest('button'); if(!b) return; PRE[b.dataset.p].forEach((x, k) => el[ids[k]].value = x); $$('#fpre button').forEach(x => x.setAttribute('aria-pressed', x === b)); render();});
+ observe($('#finfig'), render);
+}
+
+/* quizzes */
+{
+ const Q = {
+  m1: [
+   ['A battery is rated 5 MW / 10 MWh. How long can it run at full power?', ['30 minutes', '2 hours', '5 hours', '10 hours'], 1, '10 MWh ÷ 5 MW = 2 hours.'],
+   ['A large power plant suddenly trips offline. What happens to grid frequency?', ['It rises above 50 Hz', 'It drops below 50 Hz', 'It stays at 50 Hz', 'It switches to DC'], 1, 'Consumption now exceeds production, so the grid slows below 50 Hz until reserves respond.'],
+   ['Why is a transformer rated in MVA rather than MW?', ['MVA is the European unit', 'It must carry active and reactive power, and its heating depends on total current', 'Transformers only carry reactive power', 'MW only applies to batteries'], 1, 'Equipment heats with total current, which carries both active and reactive power.'],
+   ['Why does the grid carry power at 400 kV instead of 400 V?', ['Higher voltage means lower current and far lower losses', 'It is safer for homes', 'Batteries need high voltage', 'Lower frequency'], 0, 'Same power at higher voltage needs much less current, and losses scale with current squared.']
+  ],
+  m2: [
+   ['A 20 MW / 40 MWh battery: duration and C-rate?', ['1 h, 1C', '2 h, 0.5C', '2 h, 2C', '4 h, 0.25C'], 1, '40 ÷ 20 = 2 hours, which is 0.5C.'],
+   ['You charge 50 MWh and discharge 44 MWh. What is the RTE?', ['78%', '84%', '88%', '94%'], 2, '44 ÷ 50 = 88%. The rest became heat in cells, inverters, transformers and cooling.'],
+   ['Why would a warranty limit you to 1.5 cycles per day?', ['To protect the grid', 'To limit degradation so the end-of-life capacity promise holds', 'Because of grid tariffs', 'To keep RTE constant'], 1, 'More cycles mean faster ageing; the supplier caps usage to keep its capacity guarantee realistic.'],
+   ['Why choose augmentation instead of 30% extra capacity on day one?', ['Batteries get cheaper, and you avoid paying early for capacity you do not need yet', 'Augmentation is required by law', 'It raises RTE', 'Extra capacity cannot be connected'], 0, 'Deferring the purchase usually costs less and keeps early capital lower.']
+  ],
+  m3: [
+   ['The cells are overheating. Which system detects it and acts first?', ['EMS', 'BMS', 'PCS', 'SCADA'], 1, 'The BMS watches every cell and shuts down when limits are breached.'],
+   ['Why does a storage plant need a transformer?', ['To store extra energy', 'To raise voltage to the grid level at the connection point', 'To convert DC to AC', 'To cool the batteries'], 1, 'Inverters output low voltage; the transformer steps it up to MV or HV.'],
+   ['Which part decides when to charge and sell?', ['BMS', 'Switchgear', 'EMS', 'Meter'], 2, 'The EMS (often driven by an optimiser) is the trading brain.'],
+   ['Why does a battery use electricity even when it is not trading?', ['Self-discharge only', 'Cooling, controls, lights and comms run all the time', 'The grid charges a standby fee', 'It does not'], 1, 'Auxiliary loads, mostly cooling, run continuously and lower real efficiency.']
+  ],
+  m4: [
+   ['Why can a site with cheap land but no nearby substation be worthless?', ['Land must be expensive', 'Connection and reinforcement costs would be too high', 'Batteries need shade', 'ANRE forbids it'], 1, 'The grid connection is the scarce, expensive resource.'],
+   ['What is the ATR?', ['A battery test', 'The technical connection permit', 'A grid tariff', 'A trading licence'], 1, 'Aviz tehnic de racordare: it proves you may connect, which investors check first.'],
+   ['Why must storage secure both import and export capacity?', ['It charges from and discharges into the grid', 'For reactive power only', 'It is a legal formality', 'For the meter'], 0, 'A battery needs to take power in and push it out.'],
+   ['Why would a solar park owner add a battery behind their connection?', ['To capture curtailed energy, sell it later and reuse the connection', 'To raise panel output', 'To avoid the grid code', 'To lower land rent'], 0, 'Co-location turns wasted midday energy into evening sales.']
+  ],
+  m5: [
+   ['Why does a battery care more about the spread than the average price?', ['Profit is the gap between buy and sell prices', 'Average prices are secret', 'Spreads are fixed by law', 'It does not'], 0, 'A battery earns on the difference, whatever the price level.'],
+   ['10 MW reserved for FCR: can it also do arbitrage at the same time?', ['Yes, always', 'No, reserved capacity must stay available to the TSO', 'Only at night', 'Only with a tolling contract'], 1, 'Reserved capacity cannot be sold twice.'],
+   ['Which contract would a bank rather lend against?', ['Merchant', 'Tolling', 'Neither', 'Both equally'], 1, 'Tolling gives fixed, predictable income.'],
+   ['What does cannibalisation mean here?', ['Batteries damaging each other', 'More batteries pushing down spreads and service prices', 'Solar replacing gas', 'Cells consuming electrolyte'], 1, 'Revenue per MW falls as more storage competes.']
+  ],
+  m6: [
+   ['A project costs €5m and earns €800k a year after OPEX. Simple payback?', ['4 years', '5.25 years', '6.25 years', '8 years'], 2, '5,000 ÷ 800 = 6.25 years.'],
+   ['Why can payback look fine while NPV is negative?', ['Payback ignores the time value of money and costs after payback', 'NPV ignores CAPEX', 'They always agree', 'NPV only counts year 1'], 0, 'NPV discounts later euros and counts everything to the end of life.'],
+   ['What risk do you hand to an EPC contractor?', ['Market price risk', 'Construction cost and schedule risk', 'Degradation risk', 'Grid tariff risk'], 1, 'You pay a premium in the price for that certainty.'],
+   ['Why would an insurer care about UL 9540A results?', ['They prove fire does not spread between units', 'They show RTE', 'They set the grid tariff', 'They are a tax form'], 0, 'Less fire-spread risk means lower premiums.']
+  ]
+ };
+ const ans = store.get('quiz', {});
+ $$('.quiz').forEach(box => {
+  const m = box.dataset.quiz;
+  box.insertAdjacentHTML('beforeend', `<p class="foot" id="score-${m}"></p>` + Q[m].map((q, i) => `<div class="q" data-i="${i}"><p>${i + 1}. ${q[0]}</p><div class="opts">${q[1].map((o, k) => `<button data-k="${k}">${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join(''));
+  const paint = () => {
+   let got = 0, done = 0;
+   box.querySelectorAll('.q').forEach(qe => {
+    const i = +qe.dataset.i, a = ans[m + i], q = Q[m][i];
+    if(a == null) return; done++; if(a === q[2]) got++;
+    qe.querySelectorAll('button').forEach(b => {const k = +b.dataset.k; b.className = k === q[2] ? 'right' : k === a ? 'wrong' : '';});
+    const w = qe.querySelector('.why'); w.hidden = false; w.textContent = (a === q[2] ? 'Correct. ' : 'Not quite. ') + q[3];
+   });
+   $('#score-' + m).textContent = done ? `${got} of ${Q[m].length} correct. Tap any answer to try again.` : 'Tap an answer to see if you are right.';
+  };
+  box.addEventListener('click', e => {const b = e.target.closest('.opts button'); if(!b) return; const qe = b.closest('.q'); ans[m + qe.dataset.i] = +b.dataset.k; store.set('quiz', ans); paint();});
+  paint();
+ });
+}
+
+/* progress */
+{
+ const done = store.get('done', {});
+ const paint = () => {
+  const n = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].filter(m => done[m]).length;
+  $('#progtext').textContent = n + ' of 6 done'; $('#progbar').style.width = (n / 6 * 100) + '%';
+  $$('nav.mods a[data-m]').forEach(a => a.classList.toggle('done', !!done[a.dataset.m]));
+  $$('.donebtn').forEach(b => {const on = !!done[b.dataset.done]; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Done, nice work' : 'Mark module ' + b.dataset.done.slice(1) + ' as done';});
+ };
+ $$('.donebtn').forEach(b => b.addEventListener('click', () => {done[b.dataset.done] = !done[b.dataset.done]; store.set('done', done); paint();}));
+ paint();
+}
+
+/* glossary */
+{
+ const G = [
+  ['aFRR', 'Automatic Frequency Restoration Reserve: brings frequency back to 50 Hz within minutes'],
+  ['ANRE', 'Romanian energy regulator: rules, tariffs, licences'],
+  ['Arbitrage', 'Buying energy cheap and selling it when prices are high'],
+  ['ATR', 'Aviz tehnic de racordare: the technical grid connection permit'],
+  ['Augmentation', 'Adding battery modules later to restore lost capacity'],
+  ['BESS', 'Battery Energy Storage System: the whole installation'],
+  ['BMS', 'Battery Management System: protects and balances cells'],
+  ['BRP / PRE', 'Balance Responsible Party, financially liable for imbalances'],
+  ['BTM / FTM', 'Behind the meter (saves a customer bill) / front of the meter (sells to the market)'],
+  ['C-rate', 'Charge or discharge speed relative to capacity; 0.5C = 2 hours'],
+  ['CAPEX / OPEX', 'One-off build cost / yearly running cost'],
+  ['Curtailment', 'Renewable output forced down because the grid cannot take it'],
+  ['DoD', 'Depth of Discharge: how far the battery is emptied in a cycle'],
+  ['DSO / TSO', 'Local distribution operator / national transmission operator (Transelectrica)'],
+  ['Duck curve', 'Daily demand shape with solar: midday dip, steep evening ramp'],
+  ['EMS', 'Energy Management System: decides when to charge, discharge and sell'],
+  ['EPC', 'Engineering, Procurement and Construction: turnkey builder'],
+  ['FCR', 'Frequency Containment Reserve: the fastest reserve, reacts in seconds'],
+  ['Grid code', 'Technical rules a plant must follow to connect'],
+  ['IRR', 'Internal Rate of Return: the yearly return a project earns'],
+  ['LCOS', 'Levelised Cost of Storage: lifetime cost per MWh delivered'],
+  ['LFP / NMC', 'Lithium iron phosphate (safe, long life) / nickel manganese cobalt (denser, riskier)'],
+  ['mFRR', 'Manual Frequency Restoration Reserve, activated in about 15 minutes'],
+  ['MW / MWh', 'Power (speed) / energy (distance)'],
+  ['NPV', 'Net Present Value: future cash in today\'s money minus the investment'],
+  ['OPCOM', 'Romanian power exchange; PZU is day-ahead, PI is intraday'],
+  ['Optimiser', 'Specialist that trades your battery for a fee or revenue share'],
+  ['PCS', 'Power Conversion System: the bidirectional inverter'],
+  ['Power factor', 'Active power ÷ apparent power'],
+  ['Reactive power', 'MVAr: power that keeps voltage stable but does no work'],
+  ['RTE', 'Round-trip efficiency: energy out ÷ energy in'],
+  ['SoC / SoH', 'State of Charge (how full now) / State of Health (capacity left vs new)'],
+  ['Thermal runaway', 'Self-feeding cell overheating that can lead to fire'],
+  ['Tolling', 'Renting your battery to a trader for a fixed yearly fee']
+ ];
+ const q = $('#gq');
+ const render = () => {
+  const s = q.value.trim().toLowerCase();
+  const list = G.filter(g => !s || (g[0] + ' ' + g[1]).toLowerCase().includes(s));
+  $('#gl').innerHTML = list.length ? list.map(g => `<div><b>${g[0]}</b>${g[1]}</div>`).join('') : '<div>No term matches. Try a shorter word.</div>';
+ };
+ q.addEventListener('input', render); render();
+}
+}
+</script>
+</body>
+</html>
